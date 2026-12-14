@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071014"><title>MAHITOBOT // CONTROL</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+:root{--bg:#070d12;--panel:#101b22;--line:#20333b;--cyan:#35f2d0;--lime:#b6ff55;--muted:#8ca3ac;--red:#ff5574}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#12343a 0,transparent 38%),var(--bg);color:#e8fbfa;font:14px system-ui, sans-serif}
+header{padding:22px 18px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:22px;letter-spacing:3px;margin:0;color:var(--cyan)}.sub{color:var(--muted);font-size:10px;letter-spacing:2px}
+main{padding:10px 14px 30px;max-width:850px;margin:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:linear-gradient(145deg,#12212a,#0c151b);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 8px 28px #0005}.wide{grid-column:1/-1}.label{font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:10px}.status{font-size:23px;font-weight:800;color:var(--lime)}input,select,textarea{width:100%;background:#081116;color:#eaffff;border:1px solid #29434b;border-radius:10px;padding:12px;margin:5px 0 12px;outline:none}button{border:0;border-radius:10px;padding:13px 14px;font-weight:800;letter-spacing:1px;background:var(--cyan);color:#041310;width:100%;margin:4px 0;cursor:pointer}button.secondary{background:#20343c;color:#d8ffff;border:1px solid #36545e}button.danger{background:#421b29;color:#ffdce4;border:1px solid #793348}.row{display:flex;gap:8px}.row>*{flex:1}.hint{font-size:11px;color:var(--muted);line-height:1.5}.log{height:150px;overflow:auto;background:#050a0e;border-radius:9px;padding:10px;color:#9be9d9;font:11px ui-monospace,monospace;white-space:pre-wrap}.tabs{display:flex;gap:6px;overflow:auto;margin:0 0 12px}.tab{white-space:nowrap;width:auto;padding:10px 13px;background:#15252d;color:#b8d3d5}.tab.active{background:var(--cyan);color:#061411}.hidden{display:none}.pill{border:1px solid #31525a;border-radius:30px;padding:5px 9px;color:var(--muted);font-size:10px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}header{padding-top:16px}h1{font-size:19px}}
+</style></head>
+<body>
+<header><div><h1>MAHITO<span style="color:var(--lime)">BOT</span></h1><div class="sub">ANDROID AI PLAYER // LOCAL CONTROL</div></div><span class="pill">APP UI 0.3.0</span></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="control">CONTROL</button><button class="tab" data-tab="ai">AI COMMANDS</button><button class="tab" data-tab="blueprint">BLUEPRINTS</button><button class="tab" data-tab="mods">MODS</button><button class="tab" data-tab="terminal">TERMUX / FIX</button><button class="tab" data-tab="config">CONFIG</button>
+</div>
+<section id="control" class="grid">
+<div class="panel"><div class="label">BOT STATUS</div><div id="state" class="status">OFFLINE</div><div id="task" class="hint">Idle</div></div>
+<div class="panel"><div class="label">BOT IDENTITY</div><div style="font-size:20px;font-weight:800">MahitoBot</div><div class="hint">Owner lock: Mahito_Senpaiiii</div></div>
+<div class="panel wide"><div class="label">EDITION & DESTINATION SELECTOR</div>
+<label>Minecraft Edition</label>
+<select id="edition" onchange="editionChanged()">
+<option value="java">Java Edition</option><option value="bedrock">Bedrock Edition</option>
+</select>
+<label>Where should MahitoBot join?</label>
+<select id="destination" onchange="destinationChanged()">
+<option value="server">Public / Private Server</option>
+<option value="singleplayer">Single-player World (local/LAN access needed)</option>
+<option value="friends">Friends' World / LAN</option>
+<option value="realm">Bedrock Realm (Bedrock only; support pending)</option>
+</select>
+<div id="serverFields">
+<label>Server IP / Host</label><input id="host" placeholder="play.example.net">
+<div class="row"><div><label>Port</label><input id="port" type="number" value="25565"></div>
+<div><label>Game version</label><select id="version"><option>26.3</option><option>26.2</option><option>26.1</option><option>1.21.11</option><option>1.21.10</option></select></div></div>
+</div>
+<div id="worldFields" class="hidden">
+<label>World / LAN host address (if available)</label><input id="worldHost" placeholder="e.g. 192.168.1.10">
+<div class="row"><div><label>Port</label><input id="worldPort" type="number" value="25565"></div><div><label>World / friend name (optional)</label><input id="worldName" placeholder="My Survival World"></div></div>
+</div>
+<div id="realmFields" class="hidden">
+<label>Realm name / invite details</label><input id="realmName" placeholder="Realm details">
+<div class="hint">Realm sign-in and invite flow are not implemented in this prototype.</div>
+</div>
+<div id="destinationNote" class="hint">Choose an edition and destination. Connection will only work when the target is reachable and permits bots.</div>
+<button onclick="connectBot()">▶ JOIN SELECTED DESTINATION</button><button class="danger" onclick="disconnectBot()">■ DISCONNECT</button>
+<div class="hint">LOGIN: OFFLINE / CRACKED profile is the current planned Java mode. Bedrock may require Microsoft/Xbox authentication. Public servers may block bots or require whitelist/CAPTCHA. Never assume a username alone securely proves the owner.</div></div>
+<div class="panel wide"><div class="label">LIVE ACTIVITY</div><div id="logs" class="log">MahitoBot system ready.\nWaiting for server connection...</div></div>
+</section>
+<section id="ai" class="grid hidden">
+<div class="panel wide"><div class="label">COMMAND CENTER // HINGLISH + ENGLISH</div><textarea id="command" rows="3" placeholder="Examples: follow me / ruk jao / mine stone / mine 5 oak log"></textarea><button onclick="sendCommand()">SEND COMMAND</button><div class="hint">Local skills: follow, stop, come here, jump, chat, status, and basic nearby-block mining. Try “mine stone”, “mine 5 oak log”, or “khodo 3 dirt”. Mining needs the block to be nearby and reachable. Building, crafting, long-range resource gathering, and image-to-build are not implemented yet.</div></div>
+<div class="panel wide"><div class="label">QUICK ACTIONS</div><div class="row"><button class="secondary" onclick="quick('follow me')">FOLLOW ME</button><button class="secondary" onclick="quick('stop')">STOP</button></div></div>
+</section>
+<section id="blueprint" class="grid hidden">
+<div class="panel wide"><div class="label">SCHEMATIC BUILDER</div><p>Upload a Minecraft structure file to prepare a build job.</p><input type="file" accept=".schem,.schematic,.litematic,.nbt"><div class="hint">Planned formats: .schem / .schematic / .litematic / .nbt. Placement planner, orientation preview and survival material checklist are not connected in this starter yet.</div></div>
+<div class="panel wide"><div class="label">IMAGE → BUILD PLAN</div><input type="file" accept="image/*"><div class="hint">Give a reference image of a house/build. The future vision module will estimate a block palette and 3D layers. A single image cannot always reveal hidden sides or exact dimensions, so the app will ask for a scale/side view when needed.</div></div>
+</section>
+<section id="mods" class="grid hidden">
+<div class="panel wide"><div class="label">BOT MODULES / MODS</div><p>Mineflayer uses Node.js plugins rather than loading normal Fabric/Forge client mods.</p><div class="hint">Planned plugin manager: install/remove approved bot plugins, show compatibility and keep a backup. Server-side mods/plugins may still be required for special server features.</div></div>
+</section>
+<section id="terminal" class="grid hidden">
+<div class="panel wide"><div class="label">TERMUX DIAGNOSTICS</div><div id="diag" class="log">Loading diagnostics...</div><button class="secondary" onclick="diagnostics()">RUN DIAGNOSTICS</button><p class="hint">Safe repair helper: it will show exact Termux commands and logs. It will not silently execute arbitrary shell commands or let an AI run unrestricted code on your phone.</p><textarea rows="3" placeholder="Paste Termux error/log here for diagnosis"></textarea></div>
+<div class="panel wide"><div class="label">TERMUX QUICK SETUP</div><div class="log">pkg update -y && pkg upgrade -y\npkg install nodejs-lts git -y\ntermux-setup-storage\ncd ~/MahitoBot\nnpm install\ncp config.example.json config.json\nnpm start</div></div>
+</section>
+<section id="config" class="grid hidden">
+<div class="panel wide"><div class="label">AI MODE</div><select id="aiMode"><option value="both">BOTH: Local + Online AI (online provider not connected)</option><option value="local">LOCAL ONLY: on-device rules/skills</option><option value="remote">ONLINE AI ONLY (requires provider setup)</option></select><div class="hint">Local mode can work without an AI API. Advanced language/image reasoning needs a connected AI provider and internet. Never paste API keys into public chats.</div></div>
+<div class="panel wide"><div class="label">BOT CONFIGURATION</div><label>Owner Minecraft username</label><input value="Mahito_Senpaiiii" disabled><label>Bot username</label><input value="MahitoBot" disabled><label>Default version</label><input value="26.3" disabled><div class="hint">These identity values are fixed in this starter to keep owner-only control predictable. Editable configuration will be added with secure settings storage.</div></div>
+</section>
+</main>
+<script src="/socket.io/socket.io.js"></script><script>
+const $=id=>document.getElementById(id);
+const socket = (typeof io === 'function') ? io() : {on:()=>{}};
+function editionChanged(){
+  const ed=$('edition').value, dest=$('destination').value;
+  if(ed==='java' && dest==='realm'){ $('destination').value='server'; }
+  $('port').value = ed==='bedrock' ? '19132' : '25565';
+  destinationChanged();
+}
+function destinationChanged(){
+  const ed=$('edition').value, dest=$('destination').value;
+  $('serverFields').classList.toggle('hidden', dest!=='server');
+  $('worldFields').classList.toggle('hidden', !(dest==='singleplayer'||dest==='friends'));
+  $('realmFields').classList.toggle('hidden', dest!=='realm');
+  const realmOption=[...$('destination').options].find(o=>o.value==='realm');
+  realmOption.disabled = ed!=='bedrock';
+  const notes={
+    server:'Server mode selected. Java commonly uses port 25565; Bedrock commonly uses 19132. Confirm the server settings.',
+    singleplayer:'A single-player save is not directly joinable by an external bot. Open it to LAN or expose a supported local endpoint first.',
+    friends:'Friend/LAN worlds must be reachable from this phone on the same network or through a supported server route.',
+    realm:'Bedrock Realm support requires Microsoft/Xbox authentication and compatible protocol handling; not implemented yet.'
+  };
+  $('destinationNote').textContent=notes[dest];
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
+function log(s){$('logs').textContent+=`\n${s}`;$('logs').scrollTop=$('logs').scrollHeight}
+socket.on('log',log);socket.on('plan',p=>log('AI PLAN: '+p.intent+' → '+p.steps.join(' → ')));socket.on('state',s=>{$('state').textContent=s.state;$('task').textContent=s.task||'Idle'});
+async function post(url,data={}){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}
+async function connectBot(){
+  const edition=$('edition').value, destination=$('destination').value;
+  const payload={edition,destination,version:$('version').value};
+  if(destination==='server'){payload.host=$('host').value;payload.port=$('port').value;}
+  if(destination==='singleplayer'||destination==='friends'){payload.host=$('worldHost').value;payload.port=$('worldPort').value;payload.worldName=$('worldName').value;}
+  if(destination==='realm'){payload.realmName=$('realmName').value;}
+  if(!payload.host && (destination==='server'||destination==='friends')){log('Please enter a reachable server/LAN host first.');return;}
+  log('Selected: '+edition.toUpperCase()+' / '+destination+'.');
+  try{await post('/api/connect',payload);log('Join request sent to bot runtime.');}
+  catch(e){log('NOT CONNECTED: '+e.message+'. This APK is currently a UI prototype; the in-app bot runtime is not integrated yet.');}
+}
+async function disconnectBot(){try{await post('/api/disconnect');log('Disconnect requested.')}catch(e){log(e.message)}}
+async function sendCommand(){try{await post('/api/command',{command:$('command').value});log('Command accepted: '+$('command').value)}catch(e){log('COMMAND: '+e.message)}}
+function quick(c){$('command').value=c;sendCommand()}
+async function diagnostics(){const d=await (await fetch('/api/diagnostics')).json();$('diag').textContent=JSON.stringify(d,null,2)}
+$('aiMode').value='both';
+$('aiMode').addEventListener('change',()=>log('AI mode selected: '+$('aiMode').value+' (runtime configuration wiring is next).'));
+destinationChanged();diagnostics();
+</script></body></html>
